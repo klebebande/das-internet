@@ -1,120 +1,137 @@
-.hidden {
-    display: none !important;
-}
-
-.spray-layout {
+/* Reserve the bottle's space even when the dates are closed. */
+details {
+    --bottle: clamp(92px, 30vw, 260px);
+    /* Red nozzle in the transparent bottle artwork. */
+    --nozzle-x: calc(var(--bottle) * .81);
+    --nozzle-y: calc(var(--bottle) * .145);
     position: relative;
-    display: flex;
-    justify-content: left;
-    align-items: center;
-    min-height: 600px;
-    margin: 0 0;
-}
-
-.spray-bottle {
-    height: 400px;
-    z-index: 2;
-    transition: transform 0.2s ease;
-    cursor: var(--cursor-hover, pointer);
-}
-
-/* Only apply hover effect if not clicked */
-.spray-bottle:hover:not(.sprayed) {
-    transform: rotate(-8deg) translateY(-10px);
-    cursor: var(--cursor-hover, pointer);
-}
-
-/* Triangle beam starting at nozzle tip */
-.triangle-frame {
-    position: absolute;
-    top: 140px;
-    left: calc(50% + 80px);
-    transform: translateY(-50%);
-    width: 500px;
-    padding: 100px 20px;
-    background: white;
-    clip-path: polygon(0% 50%, 100% 0%, 100% 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    z-index: 1;
-}
-
-.tour-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    background: transparent;
-    border: none;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-}
-
-.tour-list li {
-    margin: 6px 0;
-    padding: 0;
-    color: green;
-    text-align: right;
-    font-size: 1.1em;
-    background: none;
-    border: none;
-    box-shadow: none;
-}
-
-/* Expanding widths to match triangle shape */
-.tour-list li:nth-child(1) {
-    width: 45%;
-}
-
-.tour-list li:nth-child(2) {
-    width: 60%;
-}
-
-.tour-list li:nth-child(3) {
-    width: 75%;
-}
-
-.tour-list li:nth-child(4) {
-    width: 90%;
-}
-
-.tour-list li:nth-child(5) {
-    width: 100%;
-}
-
-
-@media (max-width: 768px) {
-  .spray-layout {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding-left: 10px;
-    min-height: auto;
-  }
-
-  .spray-bottle {
-    height: 220px;
-    margin-bottom: 20px;
-    margin-left: 10px;
-  }
-
-  .triangle-frame {
-    position: static;
-    transform: none;
-    clip-path: none;
-    width: 100%;
-    padding: 20px;
-    background: white;
-    align-items: flex-start;
-  }
-
-  .tour-list {
-    align-items: flex-start;
-  }
-
-  .tour-list li {
+    min-height: calc(var(--bottle) * 1.34);
+    padding-left: var(--bottle);
     text-align: left;
-  }
 }
+
+summary {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--bottle);
+    -webkit-tap-highlight-color: transparent;
+    list-style: none;
+}
+
+summary::-webkit-details-marker { display: none; }
+summary img { display: block; width: 100%; height: auto; }
+
+summary::after {
+    content: "SPRAY ME!";
+    display: block;
+    position: absolute;
+    bottom: 12%;
+    left: 12%;
+    padding: 3px;
+    background: yellow;
+    color: blue;
+    font: bold clamp(12px, 2vw, 20px) monospace;
+    border: 2px outset white;
+    transform: rotate(-9deg);
+}
+
+details[open] summary::after { content: "HIDE!"; }
+summary:hover::after { background: lime; }
+
+ul, .empty {
+    margin: 0;
+    padding: 0 0 0 6px;
+    list-style: none;
+    color: yellow;
+    font: clamp(1.7rem, 5vw, 3.25rem)/1.12 Shlop, Impact, sans-serif;
+    letter-spacing: .065em;
+    /* Outline outside the glyphs so narrow digits stay open on bright photos. */
+    -webkit-text-stroke: .115em #100043;
+    paint-order: stroke fill;
+    text-shadow: .06em .07em #100043;
+}
+
+li, .empty {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    text-wrap: balance;
+    padding-bottom: 1em;
+}
+
+li:nth-child(even) { margin-left: 5%; }
+
+/* Sparse overspray stays close to the type, with no rectangular backing. */
+li::before, .empty::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 .85em 0;
+    pointer-events: none;
+    background: url('../img/flecks.svg') 0 0 / 3.5em 1.12em repeat;
+}
+li:nth-child(even)::before {
+    background-position-x: 1em;
+}
+
+/* Place the runs under the final line, leaving space before the next date. */
+li::after, .empty::after {
+    content: "";
+    position: absolute;
+    left: .07em;
+    bottom: .21em;
+    width: 3em;
+    height: 1.125em;
+    background: url('../img/paint.svg') no-repeat top left / contain;
+    filter: drop-shadow(1px 1px #100043);
+    transform-origin: top;
+    pointer-events: none;
+}
+
+li:nth-child(even)::after { left: .12em; width: 2.4em; transform-origin: top left; }
+
+@media (prefers-reduced-motion: no-preference) {
+    details[open]::after {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        left: var(--nozzle-x);
+        top: var(--nozzle-y);
+        width: calc(100% - var(--nozzle-x));
+        height: calc(var(--bottle) * .8);
+        background: transparent url('../img/spray.svg') center / 100% 100% no-repeat;
+        transform-origin: left center;
+        animation: spray 540ms steps(3) both;
+    }
+
+    details[open] :is(li, .empty)::after {
+        animation: drip 1.4s 380ms ease-out backwards;
+    }
+
+    details[open] > :is(ul, .empty) {
+        animation: reveal 180ms 180ms steps(3) backwards;
+    }
+}
+
+@keyframes spray {
+    from { transform: translateY(-50%) scale(.25); }
+    50% { transform: translateY(-50%) scale(.94); opacity: 1; }
+    to { transform: translateY(-50%) scale(1, 1.15); opacity: 0; }
+}
+
+@keyframes reveal {
+    from { opacity: 0; transform: translateX(-10px); }
+}
+
+@keyframes drip {
+    from { transform: scaleY(0); }
+    55% { transform: scaleY(.65); }
+}
+
+/* A longer list can grow down the page without recentering the frame. */
+body.tour {
+    align-items: start;
+    padding-top: max(16px, 5svh);
+}
+
+ul:not(:has(li)), ul:has(li) + .empty { display: none; }

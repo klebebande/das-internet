@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="93" height="16" viewBox="0 0 93 16" shape-rendering="crispEdges">
+  <!-- A 16-pixel CRT and the fixed title "Das Internet". -->
+  <path d="M1 1h14v11h-4v1h3v3H2v-3h3v-1H1z"/>
+  <path fill="silver" d="M1 1h13v10H1zM6 11h4v2H6zM2 13h11v2H2z"/>
+  <path fill="white" d="M0 0h14v1H1v10H0zM2 13h11v1H2z"/>
+  <path fill="gray" d="M2 2h11v8H2zM13 1h1v10h-1zM6 11h4v1H6z"/>
+  <path d="M3 3h9v6H3z"/>
+  <path fill="teal" d="M4 4h8v5H4z"/>
+  <path fill="aqua" d="M4 4h5v1H5v2H4z"/>
+  <path fill="lime" d="M11 10h2v1h-2z"/>
+  <g fill="white" transform="translate(20 3)">
+    <path fill-rule="evenodd" d="M0 0h5v1h1v1h1v5H6v1H5v1H0zM2 1v7h2V7h1V2H4V1z"/>
+    <path fill-rule="evenodd" d="M9 3h4v1h1v5H9V8H8V6h1V5h3V4H9zM10 6v2h2V6z"/>
+    <path d="M16 3h4v1h-3v1h2v1h1v2h-1v1h-4V8h3V7h-2V6h-1V4h1z"/>
+    <path d="M25 0h4v1h-1v7h1v1h-4V8h1V1h-1z"/>
+    <path id="n" d="M30 3h5v1h1v5h-2V4h-2v5h-2z"/>
+    <path id="t" d="M38 1h2v2h1v1h-1v4h1v1h-2V8h-1V4h-1V3h1z"/>
+    <path id="e" fill-rule="evenodd" d="M43 3h4v1h1v3h-4v1h4v1h-5V8h-1V4h1zM44 4v2h2V4z"/>
+    <path d="M49 3h2v1h1V3h2v1h-1v1h-2v4h-2z"/>
+    <use href="#n" x="25"/>
+    <use href="#e" x="20"/>
+    <use href="#t" x="32"/>
+  </g>
+</svg>

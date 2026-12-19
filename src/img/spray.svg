@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 48" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <!-- Stipple tiles like the small and large airbrush tools in Paint. -->
+  <defs>
+    <pattern id="dust" width="23" height="17" patternUnits="userSpaceOnUse">
+      <path fill="white" d="M1 3h1v1H1z M7 1h1v1H7z M12 9h1v1h-1z M21 5h1v1h-1z M9 13h1v1H9z M17 15h1v1h-1z M4 8h1v1H4z"/>
+      <path fill="aqua" d="M5 11h1v1H5z M16 6h1v1h-1z M13 2h1v1h-1z M20 12h1v1h-1z"/>
+    </pattern>
+    <pattern id="mist" width="11" height="9" patternUnits="userSpaceOnUse">
+      <path fill="white" d="M0 5h1v1H0z M3 1h2v1H3z M9 2h1v1H9z M2 7h1v1H2z M6 4h1v1H6z M8 8h1v1H8z"/>
+      <path fill="aqua" d="M1 3h1v1H1z M5 6h1v1H5z M9 5h1v1H9z"/>
+    </pattern>
+    <g id="spark">
+      <path fill="#f0f" d="M-1-6h2v3h1v2h3v2H2v2H1v3h-2V3h-1V1h-3v-2h3v-2h1z"/>
+      <path fill="yellow" d="M0-5h1v4h3v1H1v4H0V0h-4v-1h4z"/>
+      <path fill="white" d="M-1-2h2v3h-2z"/>
+    </g>
+  </defs>
+  <path fill="url(#dust) none" d="M0 24 95 1 124 8 128 32 102 47Z"/>
+  <path fill="url(#mist) none" d="M0 24 74 9 102 19 89 36 58 34Z"/>
+  <path fill="white" d="M0 23h7v2H0z M7 22h3v1H7z M9 24h6v1H9z M13 22h5v1h-5z M10 26h2v1h-2z M18 25h3v1h-3z"/>
+  <use href="#spark" transform="translate(38 19) scale(.65)"/>
+  <use href="#spark" x="68" y="33"/>
+  <use href="#spark" transform="translate(96 10) scale(1.35)"/>
+  <use href="#spark" transform="translate(117 29) scale(.75)"/>
+</svg>

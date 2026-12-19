@@ -1,0 +1,244 @@
+/* Windows 2000 chrome. Keep the entire cascade inside the side gutters. */
+.error-stack {
+    --gap: clamp(2px, (50vw - 600px) / 11, 12px);
+    position: fixed;
+    width: min(50vw - 428px, 360px);
+    height: calc(132px + 11 * var(--gap));
+    pointer-events: none;
+}
+
+.error-stack.left { top: 9%; left: 10px; }
+.error-stack.right { top: min(54%, 100vh - 274px); right: 10px; }
+
+.error-window {
+    color: black;
+    font: 12px 'MS Sans Serif', Arial, sans-serif;
+    text-align: left;
+    position: absolute;
+    top: calc(var(--step) * var(--gap));
+    left: calc(var(--step) * var(--gap));
+    width: calc(100% - 11 * var(--gap));
+    padding: 3px;
+    background: silver;
+    box-shadow: inset 1px 1px #fff, inset -1px -1px black,
+                inset -2px -2px gray, 1px 1px #222;
+}
+
+.error-window:last-child { pointer-events: auto; }
+
+.title-bar {
+    font: bold 12px Tahoma, Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1px 2px;
+    background: navy;
+    color: white;
+}
+
+.error-window p {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    margin: 14px 9px;
+}
+
+.error-window p::before {
+    content: "×";
+    flex: 0 0 30px;
+    text-align: center;
+    font: bold 30px/30px Arial, sans-serif;
+    background: #d00;
+    color: white;
+    border-radius: 50%;
+    box-shadow: inset 2px 2px #ff7373, 1px 1px #600;
+}
+
+:is(.error-window, .title-bar) button {
+    display: block;
+    padding: 0;
+    border: 0;
+    color: black;
+    background: silver;
+    box-shadow: inset 1px 1px white, inset -1px -1px black, inset -2px -2px gray;
+    font: bold 16px/14px Arial, sans-serif;
+    width: 16px;
+    height: 15px;
+}
+
+.error-window > button {
+    width: 75px;
+    height: 23px;
+    font: inherit;
+    margin: 0 auto 10px;
+    outline: 1px solid black;
+}
+
+:is(.error-window, .title-bar) button:active { box-shadow: inset 1px 1px #333; }
+:is(.error-window, .title-bar) button:focus-visible { outline: 1px dotted black; outline-offset: -4px; }
+
+.desktop-window {
+    position: relative;
+    border: 3px solid silver;
+    box-shadow: -1px -1px white, 1px 1px gray, 2px 2px black;
+}
+
+.desktop-window[hidden] { display: none; }
+
+.desktop-window > .title-bar {
+    margin: -10px -10px 0;
+    border-bottom: 3px solid silver;
+    justify-content: flex-end;
+    gap: 2px;
+    user-select: none;
+}
+
+/* Keep the 1px button glyphs centered independently of the browser font. */
+.title-bar button {
+    display: grid;
+    place-items: center;
+    font-size: 0;
+    padding: 0 1px 1px 0;
+}
+
+.title-bar button::before {
+    content: "";
+    width: 9px;
+    height: 7px;
+    background: black;
+    clip-path: polygon(0 0, 25% 0, 50% 32%, 75% 0, 100% 0, 66% 50%, 100% 100%, 75% 100%, 50% 68%, 25% 100%, 0 100%, 34% 50%);
+}
+
+.title-bar button[aria-label="Minimize"]::before {
+    clip-path: none;
+    margin-top: 6px;
+    width: 6px;
+    height: 2px;
+}
+
+.title-bar button[aria-label="Maximize"]::before,
+.title-bar button[aria-label="Restore down"]::before {
+    clip-path: none;
+    background: transparent;
+    width: 8px;
+    height: 6px;
+    border: 1px solid black;
+    border-top-width: 2px;
+}
+
+.title-bar button[aria-label="Restore down"]::before {
+    width: 5px;
+    height: 4px;
+    box-shadow: 2px -2px silver, 3px -3px black;
+}
+
+.title-bar span {
+    display: block;
+    margin-right: auto;
+    width: 16px;
+    height: 16px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-indent: -200px;
+    background: url('../img/window-title.svg') no-repeat;
+    image-rendering: pixelated;
+}
+
+.error-window .title-bar span { width: 93px; }
+
+.reopen {
+    position: fixed;
+    bottom: 8px;
+    left: 8px;
+    background: silver;
+    color: black;
+    padding: 6px 12px;
+    border: 3px outset silver;
+    font: bold 13px Tahoma, Arial, sans-serif;
+}
+
+body.maximized { padding: 0; }
+.maximized .desktop-window {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+}
+.maximized .error-stack, .maximized .window-debris { display: none; }
+
+@media (pointer: coarse) {
+    .desktop-window .title-bar button { width: 36px; height: 36px; }
+}
+
+/* Old, partially repainted rows behind the moving stack. */
+.error-stack.repaint::before {
+    content: "";
+    position: absolute;
+    inset: -14px 5px -5px -7px;
+    background: repeating-linear-gradient(navy 0 6px, white 6px 7px, silver 7px 21px, black 21px 22px);
+    clip-path: polygon(0 1%, 84% 1%, 84% 4%, 0 4%, 0 6%, 61% 6%, 61% 7%, 0 7%, 0 33%, 9% 33%, 9% 48%, 0 48%, 0 84%, 72% 84%, 72% 86%, 0 86%);
+}
+
+.window-debris {
+    display: none;
+    position: fixed;
+    inset-block: 0;
+    width: calc(50% - 408px);
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.window-debris.left { left: 0; }
+.window-debris.right { right: 0; }
+.window-debris.tearing { display: block; }
+
+.window-debris .error-window {
+    width: min(94%, 230px);
+    pointer-events: none;
+    transform: translateY(var(--shift));
+    clip-path: polygon(0 0, 100% 0, 100% 21%, 0 21%, 0 25%, 100% 25%, 100% 31%, 0 31%, 0 42%, 76% 42%, 76% 64%, 0 64%);
+    animation: redraw 850ms steps(2) both;
+}
+
+.window-debris .error-window:nth-child(even) {
+    clip-path: inset(0 12% 9% 0);
+    transform: translateY(calc(-1 * var(--shift)));
+    animation-direction: reverse;
+}
+
+.window-debris .error-window:nth-child(3n) {
+    clip-path: inset(0 0 79% 0);
+    box-shadow: 0 5px white, 0 9px navy, 0 12px silver;
+}
+
+@keyframes redraw {
+    0% { translate: -28px 0; }
+    30% { translate: 38px 26px; }
+    65% { translate: -12px -18px; }
+    100% { translate: 15px 6px; }
+}
+
+/* Paint only displaced strips of the existing face. Keep hit targets fixed. */
+@media (prefers-reduced-motion: no-preference) {
+    .desktop-window.jitter::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background-image: inherit;
+        background-size: cover;
+        animation: tear 300ms steps(1) both;
+    }
+}
+
+@keyframes tear {
+    0%, 65% {
+        background-position: calc(50% + 28px) -6px;
+        clip-path: polygon(0 11%, 100% 11%, 100% 13%, 0 13%, 0 17%, 100% 17%, 100% 26%, 0 26%, 0 68%, 100% 68%, 100% 70%, 0 70%);
+    }
+    30% {
+        background-position: calc(50% - 46px) 9px;
+        clip-path: polygon(0 29%, 100% 29%, 100% 32%, 0 32%, 0 36%, 100% 36%, 100% 38%, 0 38%, 0 72%, 100% 72%, 100% 82%, 0 82%);
+    }
+    100% { opacity: 0; }
+}

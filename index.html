@@ -1,62 +1,32 @@
-<!-- index.html -->
-
-<!DOCTYPE html>
-<html>
-
+<!doctype html>
+<html lang="en">
 <head>
-    <link rel="icon" href="src/img/favicon.ico" type="image/x-icon">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Das Internet - Official Band Website</title>
+    <link rel="icon" href="src/img/favicon.ico">
     <link rel="stylesheet" href="src/css/styles.css">
-    <script src="src/js/viewport-and-interactions.js" defer></script>
+    <link rel="stylesheet" href="src/css/windows.css">
+    <script defer src="src/js/main.js"></script>
+    <script defer src="src/js/windows.js"></script>
 </head>
-
-<body>
-    <div class="page-wrapper">
-        <div class="container">
-            <div class="content">
-                <h1>
-                    <span style="color: rgb(0, 0, 255);">D</span>
-                    <span style="color: rgb(255, 0, 0);">a</span>
-                    <span style="color: rgb(255, 255, 0);">s</span>
-                    <span style="display: inline-block;">&nbsp;</span>
-                    <span style="color: rgb(0, 0, 255);">I</span>
-                    <span style="color: rgb(0, 128, 0);">n</span>
-                    <span style="color: rgb(255, 0, 0);">t</span>
-                    <span style="color: rgb(255, 255, 0);">e</span>
-                    <span style="color: rgb(0, 128, 0);">r</span>
-                    <span style="color: rgb(0, 0, 255);">n</span>
-                    <span style="color: rgb(255, 0, 0);">e</span>
-                    <span style="color: rgb(255, 255, 0);">t</span>
-                </h1>
-                <nav>
-                    <a href="index.html">Home</a>
-                    <a href="#">Music</a>
-                    <a href="#">Art</a>
-                    <a href="tour.html">Tour</a>
-                </nav>
-
-                <h2>Welcome to the Official Website ...</h2>
-                <div class="main-content">
-
-
-                </div>
-
-            </div>
-
-            <h2 class="stretched-text" id="latest-news">
-                &rarr;<a id="contact-link" href="contact.html">Click here to contact us!</a>&larr;
-            </h2>
-
-            <footer>
-                &copy; 2025 Das Internet. All rights reserved.
-            </footer>
-        </div>
-    </div>
-    <div class="scroll-section"></div>
-    <div id="spin-cursor"></div>
-    <div id="touch-indicator"></div>
-
-    <script src="src/js/main.js" defer></script>
+<body class="index">
+    <main>
+        <h1 class="logo" aria-label="Das Internet">
+            <span>D</span><span>a</span><span>s</span>
+            <span>I</span><span>n</span><span>t</span><span>e</span><span>r</span><span>n</span><span>e</span><span>t</span>
+        </h1>
+        <nav>
+            <a href="index.html" aria-current="page">Home</a>
+            <a href="about.html">About</a>
+            <a href="music.html">Music</a>
+            <a href="tour.html">Dates</a>
+        </nav>
+        <h2>Welcome to the Official Website ...</h2>
+        <p class="contact-link">&rarr;<a href="contact.html">Click here to contact us!</a>&larr;</p>
+        <footer><span>&copy; 2025 Das Internet. All rights reserved.</span></footer>
+        <div id="spin-cursor" hidden></div>
+        <div id="touch-indicator" hidden></div>
+    </main>
 </body>
-
 </html>

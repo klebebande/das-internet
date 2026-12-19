@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data: https://dasinternet.online; connect-src https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+    <title>Das Internet • Webmaster</title>
+    <link rel="icon" href="../src/img/favicon.ico">
+    <link rel="stylesheet" href="../src/css/styles.css">
+    <link rel="stylesheet" href="admin.css">
+    <script defer src="gallery.js"></script>
+    <script defer src="admin.js"></script>
+</head>
+<body>
+    <main>
+        <h1>WEBMASTER</h1>
+        <noscript>Enable JavaScript to edit pages.</noscript>
+        <form id="login">
+            <label for="token">GitHub access token</label>
+            <input id="token" type="password" autocomplete="off" required>
+            <button>Log in</button>
+            <p>Use a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">fine-grained token</a> for klebebande/das-internet only, with Contents read and write access. Refreshing logs you out.</p>
+        </form>
+        <form id="editor" hidden>
+            <label for="page">Page</label>
+            <select id="page">
+                <option value="tour.html" data-dates>Dates</option>
+                <option value="index.html">Home</option>
+                <option value="about.html" data-copy data-gallery>About</option>
+                <option value="music.html" data-copy>Music</option>
+            </select>
+            <label for="heading">Heading</label>
+            <input id="heading" required>
+            <label for="copy" id="copy-label"></label>
+            <textarea id="copy" rows="4"></textarea>
+            <div class="preview">
+                <strong id="preview-title"></strong>
+                <div id="preview-copy"></div>
+            </div>
+            <section id="photos" hidden>
+                <label for="upload">About gallery · PNG files up to 10 MB each</label>
+                <input id="upload" type="file" accept="image/png" multiple>
+                <div id="gallery"></div>
+                <small>Photos become public on publish. Removing one hides it from About and keeps the file on GitHub.</small>
+            </section>
+            <p id="state"></p>
+            <button id="publish" disabled>Publish page</button>
+        </form>
+        <p id="status" role="status"></p>
+        <button id="logout" hidden>Log out</button>
+        <p><a href="../index.html">Back to Das Internet</a></p>
+    </main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60" fill="yellow">
+  <!-- Drops follow the same paint run down from the baseline. -->
+  <path d="M5 0Q10 1 10 13L9 36C7 43 15 43 13 36L12 12Q12 2 17 0
+           M19 0Q23 3 22 9C20 16 26 16 24 9Q23 3 27 0
+           M47 0Q54 0 53 24C51 32 59 32 56 24Q54 4 60 0
+           M89 0Q94 4 93 9C91 16 98 16 96 10Q95 4 100 0
+           M112 0Q117 1 117 18L116 45C112 56 123 55 119 45L119 18Q118 2 124 0"/>
+  <circle cx="11" cy="50" r="1.7"/>
+  <circle cx="47" cy="19" r="1.2"/>
+  <circle cx="59" cy="6" r="2"/>
+  <circle cx="133" cy="9" r="1.4"/>
+  <circle cx="126" cy="23" r=".9"/>
+  <circle cx="148" cy="5" r="2"/>
+</svg>

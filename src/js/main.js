@@ -1,178 +1,117 @@
-// spin-cursor logic
-const spinCursor = document.getElementById('spin-cursor');
-const latestNews = document.getElementById('latest-news');
+// Top-left pixel of each face, indexed by filename. Avoid decoding a second copy on canvas.
+const colors = ['#8c8dc1', '#003d75', '#072f5b', '#1682b1', '#084a79', '#0d628b', '#d3b881', '#00528f'];
+const face = Math.floor(Math.random() * colors.length);
+const frame = document.querySelector('main');
+document.body.style.backgroundColor = colors[face];
+frame.style.backgroundImage = `url("src/img/facesOfTheInternet/face${face}.webp")`;
 
-latestNews.addEventListener('mouseenter', () => {
-    document.body.classList.add('spin-mode');
-    spinCursor.style.display = 'block';
-});
+// Pick the layout once per visit. Resizing must not move controls under the pointer.
+function sample(min, max) {
+    return min + Math.random() * (max - min);
+}
 
-latestNews.addEventListener('mouseleave', () => {
-    document.body.classList.remove('spin-mode');
-    spinCursor.style.display = 'none';
-});
-
-document.addEventListener('mousemove', (e) => {
-    const cursorWidth = 128;
-    spinCursor.style.left = `${e.clientX - cursorWidth / 2}px`;
-    spinCursor.style.top = `${e.clientY}px`;
-});
-
-// tremble effect
-const headlineSpans = document.querySelectorAll('h1 span');
-
-headlineSpans.forEach(span => {
-    span.addEventListener('mouseenter', () => {
-        if (!span.dataset.busy) {
-            span.dataset.busy = "true";
-            animateLetterAroundFrame(span);
-            setTimeout(() => { span.dataset.busy = ""; }, 2500); // prevent spam
-        }
-    });
-});
-
-function trembleBurst(letter) {
-    let count = 0;
-    const maxShakes = 3 + Math.floor(Math.random() * 6);
-
-    function singleShake() {
-        const x = (Math.random() - 0.5) * 60;
-        const y = (Math.random() - 0.5) * 60;
-        letter.style.transform = `translate(${x}px, ${y}px)`;
-        setTimeout(() => {
-            letter.style.transform = '';
-            count++;
-            if (count < maxShakes) setTimeout(singleShake, 40);
-        }, 40);
+function arrangePhotos(gallery) {
+    const photos = Array.from(gallery.children);
+    if (!photos.length) return;
+    for (let i = photos.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [photos[i], photos[j]] = [photos[j], photos[i]];
     }
 
-    singleShake();
-}
-
-function randomTremble() {
-    const index = Math.floor(Math.random() * headlineSpans.length);
-    trembleBurst(headlineSpans[index]);
-    const delay = 3000 + Math.random() * 4000;
-    setTimeout(randomTremble, delay);
-}
-
-randomTremble();
-
-// random background image + matching bg color
-const faceImages = ['face0.png', 'face1.png', 'face2.png', 'face3.png', 'face4.png', 'face5.png', 'face6.png', 'face7.png'];
-const randomFace = faceImages[Math.floor(Math.random() * faceImages.length)];
-const imagePath = `src/img/facesOfTheInternet/${randomFace}`;
-const container = document.querySelector('.container');
-
-const img = new Image();
-img.crossOrigin = "anonymous";
-img.src = imagePath;
-
-img.onload = function () {
-    container.style.backgroundImage = `url('${imagePath}')`;
-    container.style.backgroundSize = 'cover';
-    container.style.backgroundPosition = 'top center';
-
-    const canvas = document.createElement('canvas');
-    canvas.width = img.width;
-    canvas.height = img.height;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0);
-
-    const pixel = ctx.getImageData(0, 0, 1, 1).data;
-    const rgb = `rgb(${pixel[0]}, ${pixel[1]}, ${pixel[2]})`;
-    document.body.style.backgroundColor = rgb;
-};
-
-
-
-function animateLetterAroundFrame(letter) {
-    const containerRect = container.getBoundingClientRect();
-    const letterRect = letter.getBoundingClientRect();
-
-    const flyingLetter = letter.cloneNode(true);
-    const letterStyles = window.getComputedStyle(letter);
-
-    // Apply visual styles
-    Object.assign(flyingLetter.style, {
-        position: 'absolute',
-        left: `${letterRect.left}px`,
-        top: `${letterRect.top}px`,
-        width: `${letterRect.width}px`,
-        height: `${letterRect.height}px`,
-        zIndex: 9999,
-        transition: 'all 0.4s linear',
-        pointerEvents: 'none',
-        fontFamily: letterStyles.fontFamily,
-        fontSize: letterStyles.fontSize,
-        fontWeight: letterStyles.fontWeight,
-        color: letterStyles.color,
-        textShadow: letterStyles.textShadow,
-        letterSpacing: letterStyles.letterSpacing,
-        lineHeight: letterStyles.lineHeight,
-        textAlign: letterStyles.textAlign,
-    });
-
-    document.body.appendChild(flyingLetter);
-    letter.style.visibility = 'hidden';
-
-    const original = {
-        x: letterRect.left,
-        y: letterRect.top
-    };
-
-    const path = [
-        original,
-        { x: containerRect.right - letterRect.width, y: containerRect.top },
-        { x: containerRect.right - letterRect.width, y: containerRect.bottom - letterRect.height },
-        { x: containerRect.left, y: containerRect.bottom - letterRect.height },
-        { x: containerRect.left, y: containerRect.top },
-        original  // return to original position
-    ];
-
-    let i = 0;
-    function moveNext() {
-        if (i >= path.length) {
-            letter.style.visibility = '';
-            document.body.removeChild(flyingLetter);
-            return;
+    // Avoid the same opening photo on consecutive visits, even with just two.
+    try {
+        const first = () => photos[0].querySelector('img').getAttribute('src');
+        if (photos.length > 1 && sessionStorage.getItem('firstPhoto') === first()) {
+            photos.push(photos.shift());
         }
-
-        flyingLetter.style.left = `${path[i].x}px`;
-        flyingLetter.style.top = `${path[i].y}px`;
-        i++;
-        setTimeout(moveNext, 300);
+        sessionStorage.setItem('firstPhoto', first());
+    } catch {
+        // Storage can be disabled or unavailable for local files.
     }
 
-    moveNext();
+    for (const photo of photos) {
+        photo.style.setProperty('--tilt', sample(-9, 9) + 'deg');
+        photo.style.width = 'min(' + sample(72, 85) + '%, ' + sample(185, 240) + 'px)';
+        photo.style.marginTop = sample(0, 35) + 'px';
+    }
+    gallery.replaceChildren(...photos);
 }
 
+const gallery = document.querySelector('.gallery');
+if (gallery) arrangePhotos(gallery);
+for (const item of document.querySelectorAll('nav a, h2, .copy, details li, .empty')) {
+    item.style.rotate = sample(-3, 3) + 'deg';
+}
 
-document.addEventListener('mousedown', () => {
-    document.documentElement.style.setProperty('--cursor-default', 'url("../img/cursed_cursor_state-1-small.svg") 32 2, auto');
-});
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const letters = document.querySelectorAll('.logo span');
 
-document.addEventListener('mouseup', () => {
-    document.documentElement.style.setProperty('--cursor-default', 'url("../img/cursed_cursor_state-1.svg") 64 5, auto');
-});
+let shakeTimer;
+function shakeLetter() {
+    const letter = letters[Math.floor(Math.random() * letters.length)];
+    if (!frame.hidden && !letter.getAnimations().length) {
+        letter.animate([
+            { transform: 'translate(-12px, 8px)' },
+            { transform: 'translate(12px, -8px)' }
+        ], { duration: 80, iterations: 6, direction: 'alternate' });
+    }
+    shakeTimer = setTimeout(shakeLetter, 3000 + Math.random() * 4000);
+}
 
-document.addEventListener('mousedown', () => {
-    document.documentElement.style.setProperty('--cursor-hover', 'url("../img/cursed_cursor_state-2-small.svg") 32 2, auto');
-});
+function flyAroundFrame(event) {
+    const letter = event.currentTarget;
+    if (reducedMotion.matches || letter.getAnimations().length) return;
 
-document.addEventListener('mouseup', () => {
-    document.documentElement.style.setProperty('--cursor-hover', 'url("../img/cursed_cursor_state-2.svg") 64 5, auto');
-});
+    const box = frame.getBoundingClientRect();
+    const start = letter.getBoundingClientRect();
+    const left = box.left - start.left;
+    const right = box.right - start.right;
+    const top = box.top - start.top;
+    const bottom = box.bottom - start.bottom;
+    const path = [[0, 0], [right, top], [right, bottom], [left, bottom], [left, top], [0, 0]];
+    letter.animate(path.map(([x, y]) => ({
+        transform: `translate(${x}px, ${y}px)`
+    })), 1500);
+}
 
+if (letters.length && Element.prototype.animate && Element.prototype.getAnimations) {
+    letters.forEach(letter => letter.addEventListener('mouseenter', flyAroundFrame));
+    function syncMotion() {
+        clearTimeout(shakeTimer);
+        if (document.hidden || reducedMotion.matches) {
+            letters.forEach(letter => letter.getAnimations().forEach(animation => animation.cancel()));
+        } else {
+            shakeLetter();
+        }
+    }
+    document.addEventListener('visibilitychange', syncMotion);
+    reducedMotion.addEventListener('change', syncMotion);
+    syncMotion();
+}
 
-document.addEventListener("touchstart", (e) => {
-    const touch = e.touches[0];
-    const indicator = document.getElementById("touch-indicator");
-    indicator.style.left = `${touch.clientX}px`;
-    indicator.style.top = `${touch.clientY}px`;
-    indicator.style.display = "block";
+const link = document.querySelector('.contact-link a');
+const cursor = document.querySelector('#spin-cursor');
+if (link && cursor) {
+    link.addEventListener('mousemove', event => {
+        cursor.style.left = event.clientX + 'px';
+        cursor.style.top = event.clientY + 'px';
+        cursor.hidden = reducedMotion.matches;
+    });
+    function hideCursor() { cursor.hidden = true; }
+    link.addEventListener('mouseleave', hideCursor);
+    window.addEventListener('blur', hideCursor);
+    reducedMotion.addEventListener('change', hideCursor);
+}
 
-    setTimeout(() => {
-        indicator.style.display = "none";
-    }, 500); // auto-hide after 0.5s
-});
+const indicator = document.querySelector('#touch-indicator');
+if (indicator) {
+    let hideTimer;
+    document.addEventListener('touchstart', event => {
+        if (reducedMotion.matches) return;
+        indicator.style.left = event.touches[0].clientX + 'px';
+        indicator.style.top = event.touches[0].clientY + 'px';
+        indicator.hidden = false;
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => { indicator.hidden = true; }, 500);
+    }, { passive: true });
+}

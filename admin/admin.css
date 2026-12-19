@@ -1,0 +1,35 @@
+body { background: blue; }
+main { width: min(100%, 580px); min-height: auto; }
+h1 { font-size: clamp(2rem, 11vw, 5rem); text-shadow: 3px 3px yellow; }
+form { background: #ffc; border: 4px ridge silver; padding: 16px; }
+label { display: block; font-weight: bold; }
+input, textarea, select, button {
+    font: inherit;
+    padding: 8px;
+    border: 3px inset silver;
+}
+input, textarea, select {
+    display: block;
+    width: 100%;
+    margin: 8px 0 16px;
+    background: cyan;
+}
+textarea { background: lime; }
+button { background: magenta; font-weight: bold; border-style: outset; }
+[hidden] { display: none; }
+.preview {
+    padding: 12px;
+    background: navy;
+    color: yellow;
+    white-space: pre-line;
+    border: 3px inset silver;
+}
+.preview strong { font-size: 1.3em; }
+#state { font-weight: bold; }
+button:disabled { background: silver; cursor: default; }
+#status:empty { display: none; }
+#photos { margin-top: 16px; }
+#gallery figure { margin: 10px 0; padding: 8px; border: 2px groove silver; }
+#gallery img { max-width: 100%; max-height: 160px; }
+#upload { font-size: .9rem; }
+#logout { align-self: center; }
