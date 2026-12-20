@@ -1,4 +1,6 @@
 // Keep the gallery as ordinary HTML so it works without JavaScript.
+// The live site. Matches CNAME and the CSP in index.html.
+const site = 'https://dasinternet.online/';
 const gallery = document.querySelector('#gallery');
 const upload = document.querySelector('#upload');
 const galleryBlock = /<div class="gallery">([\s\S]*?)<\/div>/g;
@@ -25,7 +27,7 @@ function showPhotos() {
     for (const photo of photos) {
         const row = document.createElement('figure');
         const image = new Image();
-        image.src = photo.preview || 'https://dasinternet.online/' + photo.path;
+        image.src = photo.preview || site + photo.path;
         image.alt = photo.caption || 'Gallery photo';
         const caption = document.createElement('input');
         caption.placeholder = 'Optional caption';

@@ -77,6 +77,15 @@
 :is(.error-window, .title-bar) button:active { box-shadow: inset 1px 1px #333; }
 :is(.error-window, .title-bar) button:focus-visible { outline: 1px dotted black; outline-offset: -4px; }
 
+/* The desktop never scrolls. Content scrolls inside the window, under its title bar. */
+html, body { overflow: hidden; }
+body { height: 100svh; }
+main {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+}
+
 .desktop-window {
     position: relative;
     border: 3px solid silver;
@@ -86,6 +95,9 @@
 .desktop-window[hidden] { display: none; }
 
 .desktop-window > .title-bar {
+    position: sticky;
+    top: -10px;
+    z-index: 2;
     margin: -10px -10px 0;
     border-bottom: 3px solid silver;
     justify-content: flex-end;
@@ -158,11 +170,7 @@
 }
 
 body.maximized { padding: 0; }
-.maximized .desktop-window {
-    width: 100%;
-    min-height: 100vh;
-    min-height: 100svh;
-}
+.maximized .desktop-window { width: 100%; }
 .maximized .error-stack, .maximized .window-debris { display: none; }
 
 @media (pointer: coarse) {
@@ -217,7 +225,7 @@ body.maximized { padding: 0; }
     100% { translate: 15px 6px; }
 }
 
-/* Keep the original in front and show only one kind of window during a burst. */
+/* Stuck copies of the window, behind the real one. */
 .window-trail {
     position: fixed;
     inset: 0;
@@ -230,20 +238,7 @@ body.maximized { padding: 0; }
     z-index: 1;
 }
 
-.window-trail ~ .error-stack,
-.window-trail ~ .window-debris {
-    visibility: hidden;
-}
-
-.window-trail > .desktop-window {
-    position: absolute;
-    animation: stamp-window 520ms steps(1) both;
-}
-
-@keyframes stamp-window {
-    0%, 100% { visibility: hidden; }
-    1% { visibility: visible; }
-}
+.window-trail > .desktop-window { position: absolute; margin: 0; contain: strict; }
 
 @media (prefers-reduced-motion: reduce) {
     .window-trail { display: none; }

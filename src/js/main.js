@@ -103,15 +103,25 @@ if (link && cursor) {
     reducedMotion.addEventListener('change', hideCursor);
 }
 
-const indicator = document.querySelector('#touch-indicator');
-if (indicator) {
-    let hideTimer;
-    document.addEventListener('touchstart', event => {
-        if (reducedMotion.matches) return;
-        indicator.style.left = event.touches[0].clientX + 'px';
-        indicator.style.top = event.touches[0].clientY + 'px';
-        indicator.hidden = false;
-        clearTimeout(hideTimer);
-        hideTimer = setTimeout(() => { indicator.hidden = true; }, 500);
-    }, { passive: true });
+// The cursor follows a finger while it touches the screen, then decays after release.
+const indicator = document.createElement('div');
+indicator.id = 'touch-indicator';
+indicator.hidden = true;
+document.body.append(indicator);
+let hideTimer;
+function showTouch(event) {
+    if (reducedMotion.matches) return;
+    indicator.style.translate = event.touches[0].clientX + 'px ' + event.touches[0].clientY + 'px';
+    indicator.classList.remove('decay');
+    indicator.hidden = false;
+    clearTimeout(hideTimer);
 }
+function releaseTouch(event) {
+    if (event.touches.length || indicator.hidden) return;
+    indicator.classList.add('decay');
+    hideTimer = setTimeout(() => { indicator.hidden = true; }, 700);
+}
+document.addEventListener('touchstart', showTouch, { passive: true });
+document.addEventListener('touchmove', showTouch, { passive: true });
+document.addEventListener('touchend', releaseTouch, { passive: true });
+document.addEventListener('touchcancel', releaseTouch, { passive: true });

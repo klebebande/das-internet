@@ -90,7 +90,23 @@ nav a {
     box-shadow: 1px 1px #888;
 }
 
-nav a[aria-current] { border-style: inset; }
+/* The pressed button marks the current page, so the page titles are hidden. */
+nav a[aria-current] {
+    background: yellow;
+    color: red;
+    border-style: inset;
+    box-shadow: inset 1px 1px #888;
+}
+
+/* Kept for screen readers and the Webmaster editor. */
+body:not(.index) main > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
 
 nav a:hover {
     background: #bdbdbd;
@@ -153,11 +169,17 @@ footer::after {
 }
 
 #touch-indicator {
+    top: 0;
+    left: 0;
+    will-change: translate;
     width: 300px;
     height: 300px;
     background: url('../img/cursed_cursor_state-1.svg') center / contain no-repeat;
     transform: translate(-50%, -50%);
+    transition: opacity 600ms steps(4);
 }
+
+#touch-indicator.decay { opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
     .index:has(#spin-cursor:not([hidden])) .contact-link a { cursor: none; }
@@ -252,3 +274,6 @@ a.contact { color: yellow; }
         transform: rotate(0) scale(1.05);
     }
 }
+
+/* Center short page content in the window below the navigation. */
+:is(.about, .music) main > :is(nav, :last-child) { margin-bottom: auto; }

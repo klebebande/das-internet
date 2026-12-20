@@ -44,7 +44,8 @@ ul, .empty {
     padding: 0 0 0 6px;
     list-style: none;
     color: yellow;
-    font: clamp(1.7rem, 5vw, 3.25rem)/1.12 Shlop, Impact, sans-serif;
+    /* Shrink with short screens so the dates fit the window. */
+    font: clamp(1.4rem, min(6.5vw, 5.5svh), 3.25rem)/1.12 Shlop, Impact, sans-serif;
     letter-spacing: .065em;
     /* Outline outside the glyphs so narrow digits stay open on bright photos. */
     -webkit-text-stroke: .115em #100043;
@@ -57,8 +58,12 @@ li, .empty {
     width: fit-content;
     max-width: 100%;
     text-wrap: balance;
-    padding-bottom: 1em;
+    padding-bottom: .85em;
 }
+
+/* Longer lists get smaller type instead of pushing the window off screen. */
+ul:has(li:nth-child(5)) { font-size: clamp(1.25rem, min(5.5vw, 4.5svh), 2.6rem); }
+ul:has(li:nth-child(8)) { font-size: clamp(1.2rem, min(5vw, 3.4svh), 2rem); }
 
 li:nth-child(even) { margin-left: 5%; }
 
@@ -128,10 +133,7 @@ li:nth-child(even)::after { left: .12em; width: 2.4em; transform-origin: top lef
     55% { transform: scaleY(.65); }
 }
 
-/* A longer list can grow down the page without recentering the frame. */
-body.tour {
-    align-items: start;
-    padding-top: max(16px, 5svh);
-}
-
 ul:not(:has(li)), ul:has(li) + .empty { display: none; }
+
+/* A fixed gap, not centering, so the bottle never moves when toggled. */
+nav { margin-bottom: clamp(20px, 8svh, 72px); }

@@ -3,6 +3,8 @@ const margins = matchMedia('(min-width: 1140px) and (min-height: 340px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const stacks = [];
 const depth = 12;
+// Each visit gets one glitch: error stacks in the margins, or the hung-window smear with no stacks.
+const smear = Math.random() < .5;
 const dialog = document.createElement('div');
 dialog.className = 'error-window';
 dialog.innerHTML = `
@@ -41,7 +43,7 @@ function setupWindows() {
         debris?.remove();
     }
     stacks.length = 0;
-    if (!margins.matches) return;
+    if (!margins.matches || (smear && !still.matches)) return;
     for (const side of ['left', 'right']) {
         const stack = document.createElement('div');
         const debris = still.matches ? null : makeDebris(side);
@@ -82,12 +84,19 @@ function repaintMargins() {
     }
 }
 
-// Wheel input works even when the page fits the viewport. Never cancel native scrolling.
+// Wheel input works even when the window content fits. Never cancel native scrolling.
 let lastShift = 0;
 function shiftWindows(direction) {
-    if (!stacks.length || still.matches || !direction || document.body.classList.contains('maximized')) return;
+    if (still.matches || !direction || document.body.classList.contains('maximized')) return;
     if (performance.now() - lastShift < 75) return;
     lastShift = performance.now();
+    if (smear) {
+        if (!contentWindow.hidden) {
+            stampSnake();
+            endSnake(1200);
+        }
+        return;
+    }
     for (const { stack } of stacks) {
         if (stack.matches(':focus-within')) continue;
         if (stack.childElementCount < depth) addWindow(stack);
@@ -102,11 +111,6 @@ function shiftWindows(direction) {
 
 window.addEventListener('wheel', event => {
     if (!event.ctrlKey) shiftWindows(event.deltaY);
-}, { passive: true });
-let previousScroll = window.scrollY;
-window.addEventListener('scroll', () => {
-    shiftWindows(window.scrollY - previousScroll);
-    previousScroll = window.scrollY;
 }, { passive: true });
 margins.addEventListener('change', setupWindows);
 still.addEventListener('change', setupWindows);
@@ -128,6 +132,12 @@ reopen.hidden = true;
 document.body.append(reopen);
 contentWindow.prepend(titleBar);
 contentWindow.classList.add('desktop-window');
+// The page never scrolls. Touch devices report scrolling only on the window.
+let previousInner = 0;
+contentWindow.addEventListener('scroll', () => {
+    shiftWindows(contentWindow.scrollTop - previousInner);
+    previousInner = contentWindow.scrollTop;
+}, { passive: true });
 
 function setMaximized(active) {
     document.body.classList.toggle('maximized', active);
@@ -137,6 +147,7 @@ function setMaximized(active) {
 function hidePage(closed) {
     if (closed) setMaximized(false);
     contentWindow.hidden = true;
+    clearSmear();
     scheduleGlitch();
     reopen.textContent = closed ? 'Open Das Internet' : 'Restore Das Internet';
     reopen.hidden = false;
@@ -156,50 +167,85 @@ reopen.onclick = () => {
     minimize.focus({ preventScroll: true });
 };
 
-// Keep one target throughout a scroll gesture or automatic burst.
+// Copies of the window stick along wandering paths until the window is minimized or closed.
 const trail = document.createElement('div');
 trail.className = 'window-trail';
 trail.inert = true;
+let snake = null;
+let smearTimer;
+const trailCap = () => innerWidth < 700 ? 40 : 140;
 
-function drawWindowTrail() {
+function startSnake() {
     const rect = contentWindow.getBoundingClientRect();
     const copy = contentWindow.cloneNode(true);
-    copy.querySelectorAll('#spin-cursor, #touch-indicator').forEach(node => node.remove());
+    copy.querySelector('#spin-cursor')?.remove();
     copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
     copy.style.width = rect.width + 'px';
     copy.style.height = rect.height + 'px';
-    const dx = Math.min(28, rect.width * .045) * (Math.random() < .5 ? -1 : 1);
-    const dy = Math.random() < .5 ? -15 : 15;
-    for (let step = 1; step <= 6; step++) {
-        const echo = copy.cloneNode(true);
-        echo.style.left = rect.left + step * dx + 'px';
-        echo.style.top = rect.top + step * dy + 'px';
-        echo.style.animationDelay = (step - 1) * 70 + 'ms';
-        trail.prepend(echo);
-    }
+    copy.style.overflow = 'hidden';
+    snake = {
+        copy, x: rect.left, y: rect.top, originX: rect.left, originY: rect.top,
+        angle: Math.random() * 2 * Math.PI, count: 0
+    };
     document.body.prepend(trail);
+}
+
+function stampSnake() {
+    if (!snake) startSnake();
+    if (snake.count >= (innerWidth < 700 ? 14 : 28)) return;
+    const dx = snake.x - snake.originX;
+    const dy = snake.y - snake.originY;
+    // Wiggle like a hand on the mouse and curl back before the smear leaves the screen.
+    snake.angle = Math.hypot(dx, dy) > Math.min(innerWidth, innerHeight) * .3
+        ? Math.atan2(-dy, -dx) + (Math.random() - .5)
+        : snake.angle + (Math.random() - .5) * 1.2;
+    snake.x += Math.cos(snake.angle) * 15;
+    snake.y += Math.sin(snake.angle) * 15;
+    const echo = snake.copy.cloneNode(true);
+    echo.style.left = Math.round(snake.x) + 'px';
+    echo.style.top = Math.round(snake.y) + 'px';
+    trail.append(echo);
+    snake.count++;
+    // shortcut: keeps only the newest copies so long visits stay fast.
+    while (trail.childElementCount > trailCap()) trail.firstElementChild.remove();
+}
+
+// The next gesture starts a new snake from the window. Painted copies stay.
+function endSnake(delay) {
+    clearTimeout(smearTimer);
+    smearTimer = setTimeout(() => { snake = null; }, delay);
+}
+
+function clearSmear() {
+    clearTimeout(smearTimer);
+    trail.remove();
+    trail.replaceChildren();
+    snake = null;
 }
 
 let glitchTimer;
 let burstTimer;
 
 function endBurst() {
-    clearTimeout(burstTimer);
+    clearInterval(burstTimer);
     burstTimer = null;
-    trail.remove();
-    trail.replaceChildren();
 }
 
 function playGlitch() {
-    if (burstTimer || still.matches || document.hidden) return;
-    const sidesAvailable = !document.body.classList.contains('maximized') &&
-        stacks.some(({ stack }) => stack.childElementCount && !stack.matches(':focus-within'));
-    if (sidesAvailable && (contentWindow.hidden || Math.random() < .5)) {
+    if (burstTimer || still.matches || document.hidden || document.body.classList.contains('maximized')) return;
+    if (smear) {
+        // Scrolling can still repaint a full trail. Idle bursts stop adding work.
+        if (contentWindow.hidden || trail.childElementCount >= trailCap()) return;
+        let steps = 0;
+        burstTimer = setInterval(() => {
+            stampSnake();
+            if (++steps < 18) return;
+            endBurst();
+            endSnake(0);
+        }, 45);
+    } else if (stacks.some(({ stack }) => stack.childElementCount && !stack.matches(':focus-within'))) {
         repaintMargins();
-    } else if (!contentWindow.hidden) {
-        drawWindowTrail();
     }
-    burstTimer = setTimeout(endBurst, 950);
 }
 
 function scheduleGlitch() {

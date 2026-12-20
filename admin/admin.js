@@ -200,9 +200,26 @@ editor.onsubmit = event => {
         await publishPhotos();
         const result = await saveFile(file.name, content, file.sha);
         file = { ...file, saved: next, source, sha: result.content.sha };
-        statusLine.textContent = 'Saved to GitHub. Pages may take a minute to update.';
+        statusLine.textContent = 'Saved to GitHub. The live page usually updates in 1–2 minutes. Checking…';
+        watchLive(file.name, source);
     });
 };
+
+// Poll the live site until it serves the published file. The query string skips the 10-minute CDN cache.
+async function watchLive(name, source) {
+    for (let tries = 0; tries < 30; tries++) {
+        await new Promise(resolve => setTimeout(resolve, 10000));
+        if (file?.source !== source) return; // logged out, switched page or published again
+        try {
+            const live = await fetch(site + name + '?v=' + Date.now(), { cache: 'no-store' });
+            if (live.ok && await live.text() === source) {
+                if (file?.source === source) statusLine.textContent = 'Live now on dasinternet.online. Reload the page to see it.';
+                return;
+            }
+        } catch {}
+    }
+    if (file?.source === source) statusLine.textContent = 'Saved, but the live page has not updated after 5 minutes. Check again later.';
+}
 
 logout.onclick = () => {
     if (!canDiscard()) return;
