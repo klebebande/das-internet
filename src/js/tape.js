@@ -12,7 +12,7 @@ const other = side => side === 'left' ? 'right' : 'left';
 
 // el is a .cassette holding the SVG (.pack, .hub, .tape-line) and the .hole buttons.
 // seconds is the tape length, updated once the recording is loaded.
-export function makeTape(el, seconds = 14) {
+export function makeTape(el, seconds) {
     const reels = {};
     for (const side of SIDES) {
         const pack = el.querySelector('.pack.' + side);

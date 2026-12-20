@@ -1,6 +1,6 @@
 // Audio for cassettes: one AudioContext per page, and a tape head per loaded recording.
 const HEAD = new URL('tape-head.js', import.meta.url);
-const MIN_TAPE_SECONDS = 14;
+export const MIN_TAPE_SECONDS = 14;
 let context = null;
 let opening = null;
 
@@ -32,9 +32,21 @@ export async function loadTape(url, at = 0) {
     // Transferred, not copied: an EP is large.
     head.port.postMessage({ samples, at }, [samples.buffer]);
     head.connect(context.destination);
+    // The head needs the reel's speed, not only its position: pointer events arrive ~60 times a second,
+    // and chasing positions alone makes even a steady crank wobble at that rate.
+    let lastAt = at;
+    let lastTime = performance.now();
+    let speed = 0; // tape seconds per second: 1 plays at normal pitch
     return {
         seconds,
-        seek: share => head.port.postMessage({ at: share }),
+        seek(share) {
+            const now = performance.now();
+            const elapsed = Math.max(1, now - lastTime) / 1000;
+            speed += ((share - lastAt) * seconds / elapsed - speed) * Math.min(1, elapsed / .06);
+            lastAt = share;
+            lastTime = now;
+            head.port.postMessage({ at: share, speed });
+        },
         resume: () => context.resume(),
         // A suspended context stops rendering, so a put-down pencil costs no battery.
         suspend: () => context.suspend()

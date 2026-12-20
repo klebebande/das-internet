@@ -1,14 +1,14 @@
 // The deck: the cassette in the middle, wound by hand with a pencil.
 // Pick the pencil up, stick it into a reel and circle around it. Its tape position drives the audio.
 import { makeTape } from './tape.js';
-import { loadTape } from './tape-audio.js';
+import { loadTape, MIN_TAPE_SECONDS } from './tape-audio.js';
 
 const deck = document.querySelector('.deck');
 const cassette = deck.querySelector('.cassette');
 const pencil = deck.querySelector('.pencil');
 const crank = deck.querySelector('.crank');
 const hint = deck.querySelector('.hint');
-const tape = makeTape(cassette);
+const tape = makeTape(cassette, MIN_TAPE_SECONDS);
 const hints = {
     rest: 'Pick up the pencil.',
     held: 'Stick it into a reel hole.',
