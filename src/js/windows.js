@@ -178,7 +178,6 @@ const trailCap = () => innerWidth < 700 ? 40 : 140;
 function startSnake() {
     const rect = contentWindow.getBoundingClientRect();
     const copy = contentWindow.cloneNode(true);
-    copy.querySelector('#spin-cursor')?.remove();
     copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
     copy.style.width = rect.width + 'px';
     copy.style.height = rect.height + 'px';

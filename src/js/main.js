@@ -89,16 +89,22 @@ if (letters.length && Element.prototype.animate && Element.prototype.getAnimatio
     syncMotion();
 }
 
-const link = document.querySelector('.contact-link a');
-const cursor = document.querySelector('#spin-cursor');
-if (link && cursor) {
-    link.addEventListener('mousemove', event => {
-        cursor.style.left = event.clientX + 'px';
-        cursor.style.top = event.clientY + 'px';
-        cursor.hidden = reducedMotion.matches;
-    });
+// Every contact link spins the cursor.
+const contactLinks = document.querySelectorAll('.contact-link a, a.contact');
+if (contactLinks.length) {
+    const cursor = document.createElement('div');
+    cursor.id = 'spin-cursor';
+    cursor.hidden = true;
+    document.body.append(cursor);
     function hideCursor() { cursor.hidden = true; }
-    link.addEventListener('mouseleave', hideCursor);
+    for (const link of contactLinks) {
+        link.addEventListener('mousemove', event => {
+            cursor.style.left = event.clientX + 'px';
+            cursor.style.top = event.clientY + 'px';
+            cursor.hidden = reducedMotion.matches;
+        });
+        link.addEventListener('mouseleave', hideCursor);
+    }
     window.addEventListener('blur', hideCursor);
     reducedMotion.addEventListener('change', hideCursor);
 }

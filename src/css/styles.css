@@ -19,9 +19,10 @@ body {
     font-family: Verdana, Arial, sans-serif;
 }
 
-html { cursor: url('../img/cursed_cursor_state-1.svg') 64 5, auto; }
+/* The 64px images are fallbacks for browsers that refuse 128px cursors, so the system cursor never shows. */
+html { cursor: url('../img/cursed_cursor_state-1.svg') 64 5, url('../img/cursed_cursor_state-1-small.svg') 32 2, auto; }
 html:active { cursor: url('../img/cursed_cursor_state-1-small.svg') 32 2, auto; }
-a, button, summary { cursor: url('../img/cursed_cursor_state-2.svg') 64 5, pointer; }
+a, button, summary { cursor: url('../img/cursed_cursor_state-2.svg') 64 5, url('../img/cursed_cursor_state-2-small.svg') 32 2, pointer; }
 a:active, button:active, summary:active { cursor: url('../img/cursed_cursor_state-2-small.svg') 32 2, pointer; }
 
 main {
@@ -183,7 +184,7 @@ footer::after {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .index:has(#spin-cursor:not([hidden])) .contact-link a { cursor: none; }
+    html:has(#spin-cursor:not([hidden])) :is(.contact-link a, a.contact) { cursor: none; }
 
     #spin-cursor {
         width: 128px;
