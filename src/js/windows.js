@@ -248,6 +248,13 @@ function playGlitch() {
     }
 }
 
+// Idle bursts wait until the visitor is idle: a burst copies the window up to 18 times and would
+// stall whatever they are doing, like cranking the cassette.
+let lastActivity = 0;
+for (const type of ['pointermove', 'pointerdown', 'keydown']) {
+    document.addEventListener(type, () => { lastActivity = performance.now(); }, { passive: true });
+}
+
 function scheduleGlitch() {
     clearTimeout(glitchTimer);
     if (document.hidden || still.matches || contentWindow.hidden) {
@@ -255,7 +262,7 @@ function scheduleGlitch() {
         return;
     }
     glitchTimer = setTimeout(() => {
-        playGlitch();
+        if (performance.now() - lastActivity > 1000) playGlitch();
         scheduleGlitch();
     }, 3500 + Math.random() * 3500);
 }
