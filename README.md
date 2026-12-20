@@ -7,7 +7,8 @@ Run `node scripts/serve.cjs` from this folder and visit [the local site](http://
 | Change | Edit |
 | --- | --- |
 | Welcome text | The `h2` in `index.html` |
-| Logo, navigation or copyright | Edit `index.html`, then run `node scripts/sync.cjs` to update the other static pages |
+| Logo, navigation or link preview | Edit `index.html`, then run `node scripts/sync.cjs` to update the other static pages |
+| Copyright line | `footer::before` in `src/css/styles.css`; `src/js/year.js` adds the current year |
 | Biography, gallery or music text | `about.html` and `music.html`, or the Web Editor |
 | Dates | One plain `li` per show in `tour.html`. Leave `<ul></ul>` for no shows |
 | Contact form and confirmation | `contact.html` and `contact-thank.html` |
