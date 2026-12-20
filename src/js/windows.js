@@ -97,7 +97,7 @@ function shiftWindows(direction) {
         if (y < 0) y = limit;
         stack.style.top = 'min(' + y + 'px, 100vh - 274px)';
     }
-    repaintMargins();
+    playGlitch();
 }
 
 window.addEventListener('wheel', event => {
@@ -156,20 +156,62 @@ reopen.onclick = () => {
     minimize.focus({ preventScroll: true });
 };
 
-// Most bursts stay in the margins. Occasionally the artwork tears too.
+// Keep one target throughout a scroll gesture or automatic burst.
+const trail = document.createElement('div');
+trail.className = 'window-trail';
+trail.inert = true;
+
+function drawWindowTrail() {
+    const rect = contentWindow.getBoundingClientRect();
+    const copy = contentWindow.cloneNode(true);
+    copy.querySelectorAll('#spin-cursor, #touch-indicator').forEach(node => node.remove());
+    copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    copy.style.width = rect.width + 'px';
+    copy.style.height = rect.height + 'px';
+    const dx = Math.min(28, rect.width * .045) * (Math.random() < .5 ? -1 : 1);
+    const dy = Math.random() < .5 ? -15 : 15;
+    for (let step = 1; step <= 6; step++) {
+        const echo = copy.cloneNode(true);
+        echo.style.left = rect.left + step * dx + 'px';
+        echo.style.top = rect.top + step * dy + 'px';
+        echo.style.animationDelay = (step - 1) * 70 + 'ms';
+        trail.prepend(echo);
+    }
+    document.body.prepend(trail);
+}
+
 let glitchTimer;
+let burstTimer;
+
+function endBurst() {
+    clearTimeout(burstTimer);
+    burstTimer = null;
+    trail.remove();
+    trail.replaceChildren();
+}
+
+function playGlitch() {
+    if (burstTimer || still.matches || document.hidden) return;
+    const sidesAvailable = !document.body.classList.contains('maximized') &&
+        stacks.some(({ stack }) => stack.childElementCount && !stack.matches(':focus-within'));
+    if (sidesAvailable && (contentWindow.hidden || Math.random() < .5)) {
+        repaintMargins();
+    } else if (!contentWindow.hidden) {
+        drawWindowTrail();
+    }
+    burstTimer = setTimeout(endBurst, 950);
+}
+
 function scheduleGlitch() {
     clearTimeout(glitchTimer);
-    contentWindow.classList.remove('jitter');
-    if (document.hidden || still.matches || contentWindow.hidden) return;
+    if (document.hidden || still.matches || contentWindow.hidden) {
+        endBurst();
+        return;
+    }
     glitchTimer = setTimeout(() => {
-        const roll = Math.random();
-        if (roll < .35) contentWindow.classList.add('jitter');
-        if (roll > .22 && stacks.length && !document.body.classList.contains('maximized')) {
-            repaintMargins();
-        }
-        glitchTimer = setTimeout(scheduleGlitch, 350);
-    }, 7000 + Math.random() * 10000);
+        playGlitch();
+        scheduleGlitch();
+    }, 3500 + Math.random() * 3500);
 }
 
 document.addEventListener('visibilitychange', scheduleGlitch);
