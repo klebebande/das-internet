@@ -87,7 +87,8 @@ function escapeText(text) {
 async function loadPage() {
     const option = page.selectedOptions[0];
     const name = option.value;
-    const dates = option.hasAttribute('data-dates');
+    // data-list holds the label of a page's one-item-per-line list (tour dates, news).
+    const list = option.dataset.list;
     const hasCopy = option.hasAttribute('data-copy');
     const hasGallery = option.hasAttribute('data-gallery');
     const data = await github('/contents/' + name + '?ref=main');
@@ -96,20 +97,22 @@ async function loadPage() {
     );
     const title = decode(uniqueBlock(source, titleBlock)[1]);
     let text = '';
-    if (dates) {
-        const list = uniqueBlock(source, listBlock)[0];
-        text = Array.from(list.matchAll(/<li>([^<]*)<\/li>/g), m => decode(m[1])).join('\n');
+    if (list) {
+        const items = uniqueBlock(source, listBlock)[0];
+        text = Array.from(items.matchAll(/<li>([^<]*)<\/li>/g), m => decode(m[1])).join('\n');
     } else if (hasCopy) {
         text = decode(uniqueBlock(source, copyBlock)[1]);
     }
-    const fallback = dates ? decode(uniqueBlock(source, /<p class="empty">([^<]*)<\/p>/g)[1]) : '';
+    // The preview shows the page's own empty-list text, if it has one.
+    const empty = list && source.match(/<p class="empty">([^<]*)<\/p>/);
+    const fallback = empty ? decode(empty[1]) : '';
     photos = hasGallery ? readPhotos(source) : [];
     heading.value = title;
     copy.value = text;
-    copyLabel.textContent = dates ? 'One show per line. Leave blank for no dates.' : 'Page text';
-    copyLabel.hidden = copy.hidden = !dates && !hasCopy;
+    copyLabel.textContent = list ?? 'Page text';
+    copyLabel.hidden = copy.hidden = !list && !hasCopy;
     photoSection.hidden = !hasGallery;
-    file = { name, source, sha: data.sha, dates, fallback };
+    file = { name, source, sha: data.sha, list: Boolean(list), fallback };
     file.saved = draft();
     showPhotos();
     statusLine.textContent = 'Loaded ' + name + '.';
@@ -128,9 +131,9 @@ login.onsubmit = event => {
     });
 };
 
-// Compare exactly what will be published, including normalized tour lines.
+// Compare exactly what will be published, including normalized list lines.
 function draft() {
-    const text = file.dates
+    const text = file.list
         ? copy.value.split('\n').map(line => line.trim()).filter(Boolean).join('\n')
         : copy.value.trim();
     return {
@@ -168,7 +171,7 @@ function editedSource(next) {
         source = source.replace(galleryBlock, () => next.gallery);
     }
     if (next.text === file.saved.text) return source;
-    if (!file.dates) {
+    if (!file.list) {
         return source.replace(copyBlock, () => '<p class="copy">' + escapeText(next.text) + '</p>');
     }
     const lines = next.text.split('\n').map(text => '                <li>' + escapeText(text) + '</li>');

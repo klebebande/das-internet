@@ -1,0 +1,74 @@
+/* The news is a plain list. Walkers (W key, for testing) carry it across the screen. */
+.news ul {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    color: white;
+    font-weight: bold;
+    text-shadow: 2px 2px navy, 0 0 5px black;
+}
+
+/* Rubber hose computers walk along the bottom of the whole screen, right to left, over everything. */
+.walker {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    translate: 100vw 0;
+    pointer-events: none;
+}
+/* walkers.js measures the walker, sets the walk's duration and when, mid-screen, the one jump happens. */
+.walker.go { animation: walk-by linear forwards, jump .7s ease-in-out; }
+
+.walker svg {
+    position: relative;
+    width: 112px; /* 4 screen pixels per art pixel */
+    height: auto;
+    margin-top: -12px; /* the gloves grip the bottom of the sign */
+    animation: bob .3s step-end infinite;
+}
+@media (max-width: 700px) { .walker svg { width: 84px; margin-top: -9px; } }
+
+/* Sprite walk: the two leg frames take turns, and the walker hops on the second. */
+.walker .frame { animation: frame .3s step-end infinite; }
+.walker .frame + .frame { animation-delay: -.15s; }
+
+.sign {
+    max-width: min(260px, 60vw);
+    margin: 0;
+    padding: 6px 10px;
+    border: 3px solid black;
+    border-radius: 3px;
+    background: white;
+    box-shadow: 3px 3px black;
+    color: black;
+    font: bold 15px/1.2 'Comic Sans MS', 'Chalkboard SE', cursive;
+    text-align: center;
+    text-wrap: balance;
+    animation: sway .5s ease-in-out infinite alternate;
+}
+
+.walker.date .sign::before {
+    content: "LIVE ";
+}
+
+
+@keyframes walk-by {
+    from { translate: 100vw 0; }
+    to { translate: -100% 0; }
+}
+@keyframes jump {
+    0%, 100% { transform: none; }
+    12% { transform: translateY(4px) scale(1.08, .9); }
+    50% { transform: translateY(-70px) scale(.95, 1.06); }
+    88% { transform: translateY(3px) scale(1.06, .92); }
+}
+@keyframes bob { 50% { translate: 0 -3px; } }
+@keyframes frame { 50% { visibility: hidden; } }
+@keyframes sway {
+    from { rotate: -2deg; }
+    to { rotate: 2deg; }
+}

@@ -96,8 +96,8 @@ async function test(page) {
 
     await login();
     await selectPage('index.html');
-    assert(await page.isHidden('#copy'));
     await page.fill('#heading', 'Home <test> & $&');
+    await page.fill('#copy', 'New single <out> & $&\n\n  Tour soon  ');
     await save();
     await selectPage('music.html');
     assert(await page.isHidden('#photos'));
@@ -105,6 +105,7 @@ async function test(page) {
     await save();
     await page.goto(site + '/index.html');
     assert.equal(await page.textContent('h2'), 'Home <test> & $&');
+    assert.deepEqual(await page.locator('.news li').allTextContents(), ['New single <out> & $&', 'Tour soon']);
     await page.goto(site + '/music.html');
     assert.equal(await page.textContent('.copy'), 'Track one\nTrack two');
 
