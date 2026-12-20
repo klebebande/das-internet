@@ -18,7 +18,7 @@ Keep the deliberately chaotic early-2000s band homepage feel. Use hand-written H
 
 ## Check changes
 
-Run `node scripts/sync.cjs --check`, `git diff --check`, `node --check src/js/main.js` and `node --check src/js/contact.js`. Check all six public pages at 320px and desktop widths with scripts on and off. Check console errors, missing resources, horizontal overflow, keyboard navigation, bottle toggle, homepage contact link and return links. Verify empty and invalid email fields block submission. Avoid sending test messages without permission. With motion enabled check hover letters, spin cursor, touch indicator (follows the finger on all four window pages, decays after release) and video pause after movement stops.
+Run `node scripts/sync.cjs --check`, `git diff --check`, `node --check src/js/main.js` and `node --check src/js/contact.js`. Check all six public pages at 320px and desktop widths with scripts on and off. Check console errors, missing resources, horizontal overflow, keyboard navigation, bottle toggle, homepage contact link and return links. Verify empty and invalid email fields block submission. Avoid sending test messages without permission. With motion enabled check hover letters, spin cursor, touch indicator (on all four window pages its fingertip sits on the touch point and it stays where the finger was) and video pause after movement stops.
 
 Keep these notes current. Claude reads this folder and Codex uses the .agents/skills/dasinternet symlink.
 

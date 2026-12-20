@@ -175,11 +175,9 @@ footer::after {
     width: 300px;
     height: 300px;
     background: url('../img/cursed_cursor_state-1.svg') center / contain no-repeat;
-    transform: translate(-50%, -50%);
-    transition: opacity 600ms steps(4);
+    /* The fingertip (the desktop cursor's 64 5 hotspot in 128) sits on the touch point. */
+    transform: translate(-50%, -3.9%);
 }
-
-#touch-indicator.decay { opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
     .index:has(#spin-cursor:not([hidden])) .contact-link a { cursor: none; }

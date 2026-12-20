@@ -19,6 +19,8 @@ const hints = {
 let state = 'rest';
 let last = null; // last pointer angle around the cranked reel
 let audio = null;
+let crankRate = 0; // smoothed turns per second
+let lastTurn = 0;
 
 const cranking = () => state === 'left' || state === 'right';
 const toggle = () => setState(state === 'rest' ? 'held' : 'rest');
@@ -46,9 +48,19 @@ function setState(next) {
     drawCrank();
 }
 
+// Gearing: tape speed grows with the square root of crank speed, so everyday cranking stays near
+// normal pitch: a quarter turn a second plays at half speed, one turn at normal, four at double.
+function geared(degrees) {
+    const now = performance.now();
+    const elapsed = Math.min(.1, Math.max(.001, (now - lastTurn) / 1000));
+    lastTurn = now;
+    crankRate += (Math.abs(degrees) / 360 / elapsed - crankRate) * Math.min(1, elapsed / .08);
+    return degrees / Math.sqrt(Math.max(crankRate, .25));
+}
+
 // Clockwise winds tape onto the cranked reel.
 function turn(degrees) {
-    if (!tape.wind(state, tape.secondsFor(state, degrees))) {
+    if (!tape.wind(state, tape.secondsFor(state, geared(degrees)))) {
         say(hints.end);
         return;
     }

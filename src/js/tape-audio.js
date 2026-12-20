@@ -8,6 +8,8 @@ let opening = null;
 // The context stays suspended until resume() runs inside a click or key press, as browsers require.
 export function openAudio() {
     opening ??= (async () => {
+        // iPhones mute Web Audio with the silent switch unless the page declares media playback (Safari 17+).
+        if (navigator.audioSession) navigator.audioSession.type = 'playback';
         context = new AudioContext();
         await context.audioWorklet.addModule(HEAD);
     })();

@@ -3,8 +3,8 @@
 const SIDES = ['left', 'right'];
 const HUB = 21; // radius of an empty reel (just the hub), in SVG units
 const FULL = 56; // radius of a full reel
-// One turn of a mid-sized reel passes about 1.4 s of tape, so a calm crank plays at normal pitch.
-const SECONDS_PER_TURN = 1.4;
+// One turn of a mid-sized reel passes 1 s of tape: one turn a second plays at normal pitch.
+const SECONDS_PER_TURN = 1;
 
 // Tape area is conserved between the reels.
 const radius = share => Math.sqrt(HUB ** 2 + share * (FULL ** 2 - HUB ** 2));

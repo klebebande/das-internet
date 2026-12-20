@@ -103,25 +103,15 @@ if (link && cursor) {
     reducedMotion.addEventListener('change', hideCursor);
 }
 
-// The cursor follows a finger while it touches the screen, then decays after release.
+// On touch screens the cursor appears where the finger touches and stays there, like a mouse cursor.
 const indicator = document.createElement('div');
 indicator.id = 'touch-indicator';
 indicator.hidden = true;
 document.body.append(indicator);
-let hideTimer;
 function showTouch(event) {
     if (reducedMotion.matches) return;
     indicator.style.translate = event.touches[0].clientX + 'px ' + event.touches[0].clientY + 'px';
-    indicator.classList.remove('decay');
     indicator.hidden = false;
-    clearTimeout(hideTimer);
-}
-function releaseTouch(event) {
-    if (event.touches.length || indicator.hidden) return;
-    indicator.classList.add('decay');
-    hideTimer = setTimeout(() => { indicator.hidden = true; }, 700);
 }
 document.addEventListener('touchstart', showTouch, { passive: true });
 document.addEventListener('touchmove', showTouch, { passive: true });
-document.addEventListener('touchend', releaseTouch, { passive: true });
-document.addEventListener('touchcancel', releaseTouch, { passive: true });
