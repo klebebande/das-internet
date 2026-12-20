@@ -21,7 +21,7 @@ Run `node scripts/sync.cjs --check`, `git diff --check`, `node --check src/js/ma
 
 Keep these notes current. Claude reads this folder and Codex uses the .agents/skills/dasinternet symlink.
 
-## Webmaster
+## Web Editor
 
 Open /admin/ via localhost or HTTPS. This static editor reads the GitHub version of klebebande/das-internet on main (Pages root), even when running locally. Publish commits directly to main. Use a fine-grained token limited to this repository with Contents read/write. Keep tokens in memory only. Never include credentials in files, chat, logs or URLs.
 

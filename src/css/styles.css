@@ -98,7 +98,7 @@ nav a[aria-current] {
     box-shadow: inset 1px 1px #888;
 }
 
-/* Kept for screen readers and the Webmaster editor. */
+/* Kept for screen readers and the Web Editor. */
 body:not(.index) main > h2 {
     position: absolute;
     width: 1px;

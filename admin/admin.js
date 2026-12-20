@@ -37,7 +37,7 @@ async function github(path, body) {
 
 function saveFile(path, content, sha) {
     return github('/contents/' + path, {
-        message: 'Publish ' + path + ' via Webmaster',
+        message: 'Publish ' + path + ' via Web Editor',
         branch: 'main',
         content,
         sha
