@@ -1,0 +1,42 @@
+// Audio for cassettes: one AudioContext per page, and a tape head per loaded recording.
+const HEAD = new URL('tape-head.js', import.meta.url);
+const MIN_TAPE_SECONDS = 14;
+let context = null;
+let opening = null;
+
+// Opening the audio device blocks the main thread for ~400 ms, so call this while the page idles.
+// The context stays suspended until resume() runs inside a click or key press, as browsers require.
+export function openAudio() {
+    opening ??= (async () => {
+        context = new AudioContext();
+        await context.audioWorklet.addModule(HEAD);
+    })();
+    return opening;
+}
+
+// shortcut: short recordings repeat along a 14 s tape so a test clip has room to scrub; EPs are long enough.
+function fillTape(clip, rate) {
+    const gap = Math.round(rate * .6);
+    const tape = new Float32Array(Math.max(clip.length, Math.ceil(rate * MIN_TAPE_SECONDS)));
+    for (let at = 0; at < tape.length; at += clip.length + gap) tape.set(clip.subarray(0, tape.length - at), at);
+    return tape;
+}
+
+// Puts a recording on a tape head, starting at a share of the tape (0 to 1).
+export async function loadTape(url, at = 0) {
+    await openAudio();
+    const recording = await context.decodeAudioData(await (await fetch(url)).arrayBuffer());
+    const samples = fillTape(recording.getChannelData(0), context.sampleRate);
+    const seconds = samples.length / context.sampleRate;
+    const head = new AudioWorkletNode(context, 'tape-head', { outputChannelCount: [1] });
+    // Transferred, not copied: an EP is large.
+    head.port.postMessage({ samples, at }, [samples.buffer]);
+    head.connect(context.destination);
+    return {
+        seconds,
+        seek: share => head.port.postMessage({ at: share }),
+        resume: () => context.resume(),
+        // A suspended context stops rendering, so a put-down pencil costs no battery.
+        suspend: () => context.suspend()
+    };
+}

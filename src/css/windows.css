@@ -173,8 +173,12 @@ body.maximized { padding: 0; }
 .maximized .desktop-window { width: 100%; }
 .maximized .error-stack, .maximized .window-debris { display: none; }
 
+/* Touch: the classic buttons scaled up as a whole; the tap area reaches down below the bar. */
 @media (pointer: coarse) {
-    .desktop-window .title-bar button { width: 36px; height: 36px; }
+    .desktop-window .title-bar button { position: relative; width: 24px; height: 22px; }
+    .desktop-window .title-bar button::before { scale: 1.4; }
+    .desktop-window .title-bar span { scale: 1.4; transform-origin: left center; }
+    .desktop-window .title-bar button::after { content: ""; position: absolute; inset: -2px -1px -12px; }
 }
 
 /* Old, partially repainted rows behind the moving stack. */

@@ -29,9 +29,9 @@ async function github(path, body) {
         redirect: 'error',
         signal: AbortSignal.timeout(20000)
     });
-    if (response.status === 409) throw Error('Newer version on GitHub. Copy your edits and reload.');
-    if (response.status === 401) throw Error('Invalid or expired GitHub token.');
-    if (!response.ok) throw Error('GitHub error ' + response.status + '. Check repository access and Contents permissions.');
+    if (response.status === 409) throw Error('A newer version was published. Copy your edits and reload.');
+    if (response.status === 401) throw Error('Invalid or expired token.');
+    if (!response.ok) throw Error('Error ' + response.status + '. Check the token.');
     return response.json();
 }
 
@@ -47,7 +47,7 @@ function saveFile(path, content, sha) {
 async function run(task) {
     const controls = document.querySelectorAll('button, input, select, textarea');
     controls.forEach(control => control.disabled = true);
-    statusLine.textContent = 'Connecting to GitHub…';
+    statusLine.textContent = 'Connecting…';
     try {
         await task();
     } catch (error) {
@@ -112,7 +112,7 @@ async function loadPage() {
     file = { name, source, sha: data.sha, dates, fallback };
     file.saved = draft();
     showPhotos();
-    statusLine.textContent = 'Loaded ' + name + ' from GitHub.';
+    statusLine.textContent = 'Loaded ' + name + '.';
 }
 
 login.onsubmit = event => {
@@ -121,7 +121,7 @@ login.onsubmit = event => {
     login.reset();
     run(async () => {
         const repository = await github('');
-        if (!repository.permissions?.push) throw Error('This GitHub account needs write access.');
+        if (!repository.permissions?.push) throw Error('This token cannot publish.');
         await loadPage();
         login.hidden = true;
         editor.hidden = logout.hidden = false;
@@ -192,7 +192,7 @@ editor.onsubmit = event => {
     event.preventDefault();
     const next = draft();
     if (!next.heading || !hasEdits(next)) return;
-    if (!confirm('Publish ' + file.name + ' to GitHub Pages?')) return;
+    if (!confirm('Publish ' + file.name + '?')) return;
     run(async () => {
         const source = editedSource(next);
         const bytes = new TextEncoder().encode(source);
@@ -200,7 +200,7 @@ editor.onsubmit = event => {
         await publishPhotos();
         const result = await saveFile(file.name, content, file.sha);
         file = { ...file, saved: next, source, sha: result.content.sha };
-        statusLine.textContent = 'Saved to GitHub. The live page usually updates in 1–2 minutes. Checking…';
+        statusLine.textContent = 'Saved. The live page usually updates in 1–2 minutes. Checking…';
         watchLive(file.name, source);
     });
 };

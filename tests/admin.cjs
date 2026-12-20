@@ -54,7 +54,7 @@ async function test(page) {
 
     async function save() {
         await page.click('#publish');
-        await page.getByText('Saved to GitHub', { exact: false }).waitFor();
+        await page.getByText('Saved. The live page', { exact: false }).waitFor();
     }
 
     async function selectPage(name) {

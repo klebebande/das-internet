@@ -78,7 +78,7 @@ upload.onchange = () => run(async () => {
 async function publishPhotos() {
     for (const photo of photos) {
         if (!photo.preview || photo.uploaded) continue;
-        statusLine.textContent = 'Uploading photos to GitHub…';
+        statusLine.textContent = 'Uploading photos…';
         await saveFile(photo.path, photo.preview.split(',')[1]);
         photo.uploaded = true;
     }
