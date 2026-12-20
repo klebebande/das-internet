@@ -1,6 +1,6 @@
 # Das Internet
 
-Open `index.html` directly or run `python3 -m http.server 8000 --bind 127.0.0.1` from this folder and visit [the local site](http://127.0.0.1:8000/). The public pages need no build, dependencies or server-side code.
+Run `node scripts/serve.cjs` from this folder and visit [the local site](http://127.0.0.1:8000/). It serves clean URLs like GitHub Pages does (`/music` for `music.html`); links use them, so opening the files directly or with `python3 -m http.server` breaks navigation. The public pages need no build, dependencies or server-side code.
 
 ## Editing the site
 

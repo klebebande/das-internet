@@ -13,8 +13,11 @@ function once(html, pattern, name) {
 
 const header = /<h1 class="logo"[^>]*>[\s\S]*?<\/h1>\s*<nav>[\s\S]*?<\/nav>/g;
 const copyright = /<span>&copy;[^<]*<\/span>/g;
+// Link preview tags for chat apps. Each page keeps its own <title>, which they show as the headline.
+const preview = /<meta name="description"[\s\S]*?<meta name="twitter:card"[^>]*>/g;
 const sharedHeader = once(home, header, 'index.html').replace(' aria-current="page"', '');
 const sharedCopyright = once(home, copyright, 'index.html');
+const sharedPreview = once(home, preview, 'index.html');
 
 for (const name of ['about.html', 'music.html', 'tour.html', 'contact.html', 'contact-thank.html']) {
     const file = path.join(root, name);
@@ -23,11 +26,13 @@ for (const name of ['about.html', 'music.html', 'tour.html', 'contact.html', 'co
     if (name.startsWith('contact')) {
         updated = original.replace(once(original, copyright, name), () => sharedCopyright);
     } else {
-        const link = `href="${name}"`;
+        // Clean URLs, as GitHub Pages serves them: about.html is linked as about.
+        const link = `href="${name.replace(/\.html$/, '')}"`;
         if (!sharedHeader.includes(link)) throw Error(`Missing ${link} in index.html`);
         const current = sharedHeader.replace(link, link + ' aria-current="page"');
         updated = original.replace(once(original, header, name), () => current);
     }
+    updated = updated.replace(once(updated, preview, name), () => sharedPreview);
     if (original === updated) continue;
     if (check) {
         console.error(`${name} differs from index.html. Run node scripts/sync.cjs`);
